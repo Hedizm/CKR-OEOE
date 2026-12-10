@@ -1,0 +1,30 @@
+/* VOICE: calm site-office index; plain words, nothing extra.
+   IDEA: the drawing register on a site office wall: numbered section boxes.
+   PICTURE: three large section tiles, each with its count of pages.
+   COLOUR and TYPE: white / concrete planes, black ink, safety yellow only on hover/focus; Hanken Grotesk.
+   LAYOUT: modest title top-left, tiles in one row (stacked on phones), breadcrumb on inner pages. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#151515,#ecebe6);--mute:light-dark(#5d5d58,#a3a29b);--plane:light-dark(#ecebe7,#242422);--line:light-dark(#d8d8d4,#3a3a37);--hi:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;width:100%;margin:0 auto}
+h1{font-weight:500;font-size:clamp(32px,4.5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--mute);margin:0;font-size:17px}
+.crumb{font-size:15px;color:var(--mute);margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px}
+.crumb a{color:var(--ink);text-underline-offset:3px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+@media(max-width:760px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:220px;padding:22px;background:var(--plane);color:var(--ink);text-decoration:none;border-radius:4px;border-bottom:4px solid var(--ink);transition:border-color .15s,transform .15s}
+.tile:hover,.tile:focus-visible{border-bottom-color:var(--hi);transform:translateY(-2px);outline:none}
+.tile:focus-visible{box-shadow:0 0 0 2px var(--ink)}
+.tile .no{font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tile h2{font-weight:500;font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0}
+.tile .cnt{font-size:15px;color:var(--mute)}
+.tile.empty{background:transparent;border:1px dashed var(--line);border-bottom:4px solid var(--line)}
+.list{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--line)}
+.list a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 4px;min-height:44px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:20px;font-weight:500}
+.list a:hover,.list a:focus-visible{background:var(--plane);outline:none}
+.list a span{font-size:15px;font-weight:400;color:var(--mute)}
+.empty-note{margin-top:24px;padding:28px;border:1px dashed var(--line);border-radius:4px;color:var(--mute);font-size:17px}
+footer{margin-top:auto;color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
