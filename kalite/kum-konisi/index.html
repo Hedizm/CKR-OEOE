@@ -12550,11 +12550,14 @@ $('bSample').onclick=()=>{$('ta').value=SAMPLE;load(SAMPLE,true);try{localStorag
 $('bCopy').onclick=()=>{navigator.clipboard.writeText($('ta').value).then(()=>$('msg').textContent='Kopyalandı.',()=>$('msg').textContent='Kopyalanamadı; metni elle seçin.')};
 // ---------- file import (xlsx/xls/csv/ncn/txt) ----------
 let xlsxP=null;const needXLSX=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{xlsxP=null;no(new Error('Excel okuyucu yüklenemedi (internet gerekli)'))};document.head.appendChild(s)}));
+async function bufToText(name,buf){if(/\.xlsx?$/i.test(name)){await needXLSX();const wb=XLSX.read(buf,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];
+  return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}).filter(r=>r.some(v=>String(v).trim()!=='')).map(r=>r.map(v=>String(v).replace(/[;\r\n]/g,' ').trim()).join(';')).join('\n')}
+ let t=new TextDecoder('utf-8').decode(buf);if(t.includes(String.fromCharCode(0xFFFD)))t=new TextDecoder('windows-1254').decode(buf);return t.replace(/^\s+/,'')}
+// Site copy: points come from noktalar.xlsx (or .csv/.txt) placed next to this page, so every visitor sees the same list.
+async function repoPoints(){for(const n of['noktalar.xlsx','noktalar.csv','noktalar.txt']){try{const r=await fetch(n,{cache:'no-store'});if(!r.ok)continue;const t=await bufToText(n,await r.arrayBuffer());if(t.trim())return{name:n,text:t}}catch(e){}}return null}
 $('bFile').onclick=()=>$('fileIn').click();
 $('fileIn').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const fm=$('fmsg');fm.textContent=f.name+' okunuyor…';
- try{let text;if(/\.xlsx?$/i.test(f.name)){await needXLSX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];
-   text=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}).filter(r=>r.some(v=>String(v).trim()!=='')).map(r=>r.map(v=>String(v).replace(/[;\r\n]/g,' ').trim()).join(';')).join('\n')}
-  else{const buf=await f.arrayBuffer();text=new TextDecoder('utf-8').decode(buf);if(text.includes(String.fromCharCode(0xFFFD)))text=new TextDecoder('windows-1254').decode(buf);text=text.replace(/^﻿/,'')}
+ try{const text=await bufToText(f.name,await f.arrayBuffer());
   $('ta').value=text;if(load(text,false)){try{localStorage.setItem('ydp3d.points',text)}catch(e){}fm.textContent=`${f.name}: ${PTS.length} nokta yüklendi.${$('msg').textContent.includes('okunamadı')?' '+$('msg').textContent:''}`}else fm.textContent=`${f.name}: ${$('msg').textContent}`}
  catch(err){fm.textContent=f.name+': okunamadı. '+err.message}};
 $('bFocus').onclick=()=>focusOn(meshes);$('bAll').onclick=focusAll;$('vEx').oninput=e=>setEx(+e.target.value);
@@ -12568,8 +12571,10 @@ async function getJSON(url,label){if(window.EMB&&EMB[url])return EMB[url];const 
  const[plan,sec]=await Promise.all([getJSON('plan.json','Plan'),getJSON('section.json','Kesit')]);
  const ents=flatten({ents:plan,blocks:{}});const h=ents.find(e=>e.l==='OSB-Tayseb-Hat1');H1=[];for(let i=0;i<h.p.length;i+=2)H1.push([h.p[i],h.p[i+1]]);CUM=[0];for(let i=1;i<H1.length;i++)CUM.push(CUM[i-1]+Math.hypot(H1[i][0]-H1[i-1][0],H1[i][1]-H1[i-1][1]));
  SEC=flatten(sec);buildPlan(ents);bg();resize();
- let saved=null;try{saved=localStorage.getItem('ydp3d.points')}catch(e){}
- $('ta').value=saved||SAMPLE;load($('ta').value,!saved);$('status').remove();loop();
+ $('status').textContent='Noktalar yükleniyor…';const rp=await repoPoints();
+ if(rp&&load(rp.text,false)){$('ta').value=rp.text;$('fmsg').textContent=`Noktalar sitedeki ${rp.name} dosyasından okundu (${PTS.length} nokta). Buradan yüklediğiniz dosya yalnızca sizin ekranınızda görünür.`}
+ else{let saved=null;try{saved=localStorage.getItem('ydp3d.points')}catch(e){}$('ta').value=saved||SAMPLE;load($('ta').value,!saved)}
+ $('status').remove();loop();
  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bg);new MutationObserver(bg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }catch(err){$('status').textContent='Yüklenemedi: '+err.message}})();
 }
