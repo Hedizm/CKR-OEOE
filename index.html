@@ -20,5 +20,23 @@
   </nav>
 </main>
 <footer class="band">ITRF96 · TM 36° (3°)</footer>
+<script>
+// Her bölümün klasörüne yapılan son yüklemenin tarihi GitHub'dan okunur (10 dk saklanır). Okunamazsa yazı çıkmaz.
+document.querySelectorAll('.tile:not(.empty)').forEach(async a=>{
+  const klasor=a.getAttribute('href').split('/')[0],k='guncelleme:'+klasor;let c=null,t=null;
+  try{c=JSON.parse(localStorage.getItem(k))}catch(e){}
+  if(c&&Date.now()-c.z<6e5)t=c.t;
+  else try{
+    const r=await fetch('https://api.github.com/repos/hedizm/CKR-OEOE/commits?per_page=1&path='+klasor);
+    if(!r.ok)throw 0;
+    t=(await r.json())[0].commit.committer.date;
+    try{localStorage.setItem(k,JSON.stringify({t,z:Date.now()}))}catch(e){}
+  }catch(e){t=c&&c.t}
+  if(!t)return;
+  const s=document.createElement('span');s.style.display='block';
+  s.textContent='Son Güncelleme: '+new Date(t).toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Istanbul'});
+  a.querySelector('.cnt').append(s);
+});
+</script>
 </body>
 </html>
